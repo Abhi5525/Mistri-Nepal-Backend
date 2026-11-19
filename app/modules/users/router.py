@@ -97,11 +97,12 @@ async def delete_account(
 ):
     """Delete current user's account"""
     # Verify password before deletion
-    user_by_phone = await user_service.get_user_by_phone_number(
-        phone_number=current_user.sub
+    user = await user_service.get_authenticated_user(
+        user_id=current_user.sub,
+        role=current_user.role,
     )
 
-    if not user_by_phone or not verify_password(data.password, user_by_phone.password):
+    if not user or not verify_password(data.password, user.password):
         raise HTTPException(status_code=401, detail="Invalid password")
 
     await user_service.delete_user_account(user_id=current_user.sub)

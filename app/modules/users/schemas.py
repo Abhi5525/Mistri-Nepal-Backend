@@ -1,3 +1,4 @@
+from datetime import datetime
 from typing import Optional
 import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -23,7 +24,7 @@ class UserDetailResponse(BaseModel):
     email: Optional[str] = None
     fcm_token: Optional[str] = None
     is_active: bool
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
 
 class UserUpdate(BaseModel):
