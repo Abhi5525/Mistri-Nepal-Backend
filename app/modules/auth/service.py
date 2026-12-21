@@ -28,6 +28,8 @@ async def authenticate_user(
     user = await user_service.get_user_by_phone_number(phone_number=phone_number)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid phone number")
+    if not user.is_active:
+        raise HTTPException(status_code=403, detail="Account is inactive")
     if not verify_password(password, user.password):
         raise HTTPException(status_code=401, detail="Invalid password")
     return user

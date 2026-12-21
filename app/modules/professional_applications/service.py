@@ -269,7 +269,7 @@ async def respond_to_professional_application(
             application.status = ApplicationStatusEnum.REJECTED
             application.rejection_reason = data.reason.strip()
             application.reviewed_by = admin_user_id
-            application.reviewed_at = datetime.now(timezone.utc)
+            application.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
             db.add(application)
             await db.commit()
@@ -326,7 +326,7 @@ async def respond_to_professional_application(
             application.status = ApplicationStatusEnum.APPROVED
             application.rejection_reason = None
             application.reviewed_by = admin_user_id
-            application.reviewed_at = datetime.now(timezone.utc)
+            application.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
 
             db.add(application)
             await db.commit()

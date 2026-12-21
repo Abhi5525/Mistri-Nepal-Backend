@@ -88,7 +88,7 @@ async def upsert_review(
         review = Review(
             review_id=review_id,
             booking_id=booking_id,
-            Review=user_id,
+            reviewer_id=user_id,
             professional_profile_id=booking.professional_profile_id,
             rating=rating,
             review_text=review_text,
