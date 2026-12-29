@@ -6,7 +6,7 @@ class UserAPI:
         self.api_context = api_context
 
     def get_profile(self, headers: dict[str, str]) -> APIResponse:
-        return self.api_context.get("/api/v1/users/me", headers=headers)
+        return self.api_context.get("/api/v1/auth/me", headers=headers)
 
     def update_profile(
         self,
@@ -14,7 +14,7 @@ class UserAPI:
         data: dict,
     ) -> APIResponse:
         return self.api_context.put(
-            "/api/v1/users/me",
+            "/api/v1/auth/me",
             headers=headers,
             data=data,
         )
@@ -27,7 +27,7 @@ class UserAPI:
         confirm_new_password: str,
     ) -> APIResponse:
         return self.api_context.post(
-            "/api/v1/users/me/change-password",
+            "/api/v1/auth/me/change-password",
             headers=headers,
             data={
                 "old_password": old_password,
@@ -42,7 +42,7 @@ class UserAPI:
         token: str,
     ) -> APIResponse:
         return self.api_context.post(
-            "/api/v1/users/me/fcm-token",
+            "/api/v1/auth/me/fcm-token",
             headers=headers,
             data={"fcm_token": token},
         )
@@ -53,7 +53,7 @@ class UserAPI:
         password: str,
     ) -> APIResponse:
         return self.api_context.delete(
-            "/api/v1/users/me",
+            "/api/v1/auth/me",
             headers=headers,
             data={"password": password},
         )

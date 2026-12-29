@@ -45,7 +45,7 @@ def test_authenticated_user_can_retrieve_profile(
     authenticated_headers: dict[str, str],
 ) -> None:
     response = api_context.get(
-        "/api/v1/users/me",
+        "/api/v1/auth/me",
         headers=authenticated_headers,
     )
 

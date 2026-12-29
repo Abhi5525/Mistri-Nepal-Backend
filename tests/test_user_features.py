@@ -105,7 +105,7 @@ def test_update_current_user_profile(
     assert profile["email"] == new_email
     assert profile["phone_number"] == registered_user["phone"]
 
-    profile_response = api_context.get("/api/v1/users/me", headers=headers)
+    profile_response = api_context.get("/api/v1/auth/me", headers=headers)
     assert profile_response.status == 200
     assert profile_response.json()["email"] == new_email
 
@@ -127,7 +127,7 @@ def test_update_profile_rejects_invalid_fields(
 ) -> None:
     _, headers = customer_session
     response = api_context.put(
-        "/api/v1/users/me",
+        "/api/v1/auth/me",
         headers=headers,
         data=payload,
     )
@@ -146,7 +146,7 @@ def test_update_profile_rejects_duplicate_email(
     email = generate_email()
 
     first_update = api_context.put(
-        "/api/v1/users/me",
+        "/api/v1/auth/me",
         headers=headers,
         data={"email": email},
     )
@@ -161,7 +161,7 @@ def test_update_profile_rejects_duplicate_email(
     second_headers = auth_headers(second_login)
 
     duplicate_response = api_context.put(
-        "/api/v1/users/me",
+        "/api/v1/auth/me",
         headers=second_headers,
         data={"email": email},
     )
@@ -177,7 +177,7 @@ def test_change_password(
     new_password = generate_password()
 
     response = api_context.post(
-        "/api/v1/users/me/change-password",
+        "/api/v1/auth/me/change-password",
         headers=headers,
         data={
             "old_password": registered_user["password"],
@@ -215,7 +215,7 @@ def test_change_password_rejects_incorrect_old_password(
     _, headers = customer_session
     new_password = generate_password()
     response = api_context.post(
-        "/api/v1/users/me/change-password",
+        "/api/v1/auth/me/change-password",
         headers=headers,
         data={
             "old_password": generate_password(),
@@ -260,7 +260,7 @@ def test_change_password_validation(
     payload["old_password"] = registered_user["password"]
 
     response = api_context.post(
-        "/api/v1/users/me/change-password",
+        "/api/v1/auth/me/change-password",
         headers=headers,
         data=payload,
     )
@@ -275,7 +275,7 @@ def test_update_fcm_token(
     _, headers = customer_session
     token = f"mistri-test-fcm-{secrets.token_hex(12)}"
     response = api_context.post(
-        "/api/v1/users/me/fcm-token",
+        "/api/v1/auth/me/fcm-token",
         headers=headers,
         data={"fcm_token": token},
     )
@@ -283,7 +283,7 @@ def test_update_fcm_token(
     assert response.status == 200
     assert response.json() == {"message": "FCM token updated successfully"}
 
-    profile_response = api_context.get("/api/v1/users/me", headers=headers)
+    profile_response = api_context.get("/api/v1/auth/me", headers=headers)
     assert profile_response.status == 200
     assert profile_response.json()["fcm_token"] == token
 
@@ -294,7 +294,7 @@ def test_update_fcm_token_rejects_short_token(
 ) -> None:
     _, headers = customer_session
     response = api_context.post(
-        "/api/v1/users/me/fcm-token",
+        "/api/v1/auth/me/fcm-token",
         headers=headers,
         data={"fcm_token": "short"},
     )
@@ -330,7 +330,7 @@ def test_soft_delete_current_user_account(
 ) -> None:
     registered_user, headers = customer_session
     response = api_context.delete(
-        "/api/v1/users/me",
+        "/api/v1/auth/me",
         headers=headers,
         data={"password": registered_user["password"]},
     )
