@@ -32,7 +32,9 @@ All routes below are prefixed with `/api/v1`.
 ### Shared mobile features
 
 - `POST /auth/register` and `POST /auth/login` for phone-based authentication.
-- `GET /users/me` and `PUT /users/me` for the current user's profile.
+- `GET /auth/me`, `PUT /auth/me`, `POST /auth/me/change-password`,
+  `POST /auth/me/fcm-token`, and `DELETE /auth/me` for the current user's
+  profile and account.
 - `POST /file/upload` for multipart uploads backed by Cloudinary.
 - `GET /skills` for the paginated skill catalog.
 - `GET /professionals/{profile_id}` for professional details.
