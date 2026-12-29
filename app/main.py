@@ -1,3 +1,4 @@
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status
@@ -8,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app.core.app.app_health import app_health_router
 from app.core.config.cloudinary_config import configure_cloudinary
 from app.core.config.config import settings
+from app.core.config.logging_config import logger
 from app.modules.auth.router import auth_router
 from app.modules.booking.router import booking_router
 from app.modules.file.router import file_router
@@ -73,6 +75,43 @@ async def validation_exception_handler(request: Request, exc: RequestValidationE
             "status": status.HTTP_400_BAD_REQUEST,
         },
     )
+
+
+@app.middleware("http")
+async def log_request_source(request: Request, call_next):
+    start_time = time.time()
+
+    # 1. Get Client IP (handles proxies via X-Forwarded-For first)
+    forwarded_for = request.headers.get("x-forwarded-for")
+    if forwarded_for:
+        client_ip = forwarded_for.split(",")[0].strip()
+    else:
+        client_ip = request.client.host if request.client else "Unknown"
+
+    # 2. Get Origin/Referer & User-Agent
+    origin = (
+        request.headers.get("origin")
+        or request.headers.get("referer")
+        or "Direct/No-Origin"
+    )
+    user_agent = request.headers.get("user-agent", "Unknown")
+
+    # Process the actual request
+    response = await call_next(request)
+
+    process_time = (time.time() - start_time) * 1000
+
+    # Log the details
+    logger.info(
+        f"{request.method} {request.url.path} | "
+        f"Status: {response.status_code} | "
+        f"IP: {client_ip} | "
+        f"From: {origin} | "
+        f"Agent: {user_agent} | "
+        f"Time: {process_time:.2f}ms"
+    )
+
+    return response
 
 
 @app.exception_handler(ResponseValidationError)
