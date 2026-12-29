@@ -3,6 +3,8 @@ from typing import Optional
 import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.modules.file.schemas import FileResponseSchema
+
 
 class UserResponse(BaseModel):
     """User response model"""
@@ -25,6 +27,9 @@ class UserDetailResponse(BaseModel):
     fcm_token: Optional[str] = None
     is_active: bool
     created_at: Optional[datetime] = None
+
+    profile_image_id: Optional[str] = None
+    profile_image: Optional[FileResponseSchema] = None
 
 
 class UserUpdate(BaseModel):

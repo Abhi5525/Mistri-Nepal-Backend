@@ -29,4 +29,6 @@ class File(Base, TimestampMixin):
     user_id: Mapped[Optional[str]] = mapped_column(
         ForeignKey("user.id", ondelete="SET NULL"), nullable=True
     )
-    user: Mapped[Optional["User"]] = relationship(back_populates="files")  # type
+    user: Mapped[Optional["User"]] = relationship(
+        back_populates="files", foreign_keys=[user_id]
+    )  # type

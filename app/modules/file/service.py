@@ -11,8 +11,11 @@ from app.modules.cloudinary.service import (
     upload_file_cloudinary,
 )
 from app.modules.file.models import File
+from app.modules.users.models import User
 
 logger.setLevel("INFO")
+
+
 async def save_file(
     db: AsyncSession,
     file: UploadFile,
@@ -24,19 +27,15 @@ async def save_file(
             raise HTTPException(
                 status_code=400, detail="File size exceeds the 2MB limit"
             )
-        logger.info(
-            f"Saving file for user: {uploaded_by} and file type: {file_type}"
-        )
+        logger.info(f"Saving file for user: {uploaded_by} and file type: {file_type}")
+        owner = None
         if file_type == FileTypeEnum.PROFILE:
-            duplicate_profile_query = await db.execute(
-                select(File).where(
-                    File.user_id == uploaded_by, File.file_type == FileTypeEnum.PROFILE
-                )
-            )
-            duplicate_profile = duplicate_profile_query.scalar_one_or_none()
-            if duplicate_profile:
+            owner_result = await db.execute(select(User).where(User.id == uploaded_by))
+            owner = owner_result.scalar_one_or_none()
+            if owner is not None and owner.profile_image_id:
                 raise HTTPException(
-                    status_code=400, detail="Profile file already exists for user"
+                    status_code=400,
+                    detail="Profile file already exists for user. Try updating instead.",
                 )
         url, public_id = await upload_file_cloudinary(file, folder="mistri-nepal")
         new_file = File(
@@ -53,6 +52,10 @@ async def save_file(
         elif file.content_type and file.content_type == "application/pdf":
             new_file.meta_type = FileMetaTypeEnum.pdf
         db.add(new_file)
+        # Link the uploaded profile image directly on the user row
+        if owner is not None:
+            owner.profile_image_id = new_file.file_id
+            db.add(owner)
         await db.commit()
         await db.refresh(new_file)
         result = await db.execute(select(File).where(File.file_id == new_file.file_id))
@@ -69,9 +72,7 @@ async def update_file(
     file_id: str,
     current_user_id: str,
 ):
-    logger.info(
-        f"Updating file with ID: {file_id} for user: {current_user_id}"
-    )
+    logger.info(f"Updating file with ID: {file_id} for user: {current_user_id}")
     try:
         file_query = db.execute(select(File).where(File.file_id == file_id))
         file_obj = (await file_query).scalar_one_or_none()
@@ -79,22 +80,25 @@ async def update_file(
             raise HTTPException(status_code=404, detail="File not found")
 
         if file_obj.file_type == FileTypeEnum.PROFILE:
-            profile_query = await db.execute(
-                select(File).where(
-                    File.user_id == current_user_id,
-                    File.file_type == FileTypeEnum.PROFILE,
-                )
+            owner_result = await db.execute(
+                select(User).where(User.id == current_user_id)
             )
-            existing_profile = profile_query.scalar_one_or_none()
+            owner = owner_result.scalar_one_or_none()
 
-            if not existing_profile:
+            if owner is None or not owner.profile_image_id:
                 raise HTTPException(
                     status_code=400,
                     detail="Cannot update profile image. First upload profile image.",
                 )
 
             # Always replace the user's existing profile image.
-            if existing_profile.file_id != file_obj.file_id:
+            if owner.profile_image_id != file_obj.file_id:
+                profile_query = await db.execute(
+                    select(File).where(File.file_id == owner.profile_image_id)
+                )
+                existing_profile = profile_query.scalar_one_or_none()
+                if not existing_profile:
+                    raise HTTPException(status_code=404, detail="File not found")
                 file_obj = existing_profile
 
         new_url, new_public_id = await upload_file_cloudinary(
@@ -134,6 +138,14 @@ async def delete_file(
                 status_code=404,
                 detail=f"File(s) not found for ID(s): {', '.join(missing_ids)}",
             )
+
+        # Clear direct profile-image references before deleting the files
+        users_result = await db.execute(
+            select(User).where(User.profile_image_id.in_(ids))
+        )
+        for user in users_result.scalars().all():
+            user.profile_image_id = None
+            db.add(user)
 
         # Delete from Cloudinary first
         for file in files:

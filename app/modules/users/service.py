@@ -175,7 +175,7 @@ class UserService:
                 select(User)
                 .options(
                     selectinload(User.role),
-                    selectinload(User.files),
+                    selectinload(User.profile_image),
                     selectinload(User.professional_profile),
                 )
                 .where(User.id == user_id)

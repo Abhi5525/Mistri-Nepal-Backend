@@ -31,6 +31,11 @@ class User(Base, TimestampMixin):
 
     fcm_token: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
+    # 🔥 Direct profile image reference (instead of filtering files by type)
+    profile_image_id: Mapped[Optional[str]] = mapped_column(
+        ForeignKey("file.file_id", ondelete="SET NULL"), nullable=True
+    )
+
     # 🔥 Foreign key to Role (one role per user)
     role_id: Mapped[str] = mapped_column(
         ForeignKey("role.id"), nullable=False
@@ -38,7 +43,12 @@ class User(Base, TimestampMixin):
 
     # 🔥 Relationship (many users → one role)
     role: Mapped["Role"] = relationship(back_populates="users")
-    files: Mapped[list["File"]] = relationship(back_populates="user")
+    files: Mapped[list["File"]] = relationship(
+        back_populates="user", foreign_keys="[File.user_id]"
+    )
+    profile_image: Mapped[Optional["File"]] = relationship(
+        foreign_keys=[profile_image_id]
+    )
     professional_application: Mapped[Optional["ProfessionalApplication"]] = relationship(
         "ProfessionalApplication",
         back_populates="user",
