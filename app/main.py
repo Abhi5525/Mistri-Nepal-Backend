@@ -130,8 +130,10 @@ async def response_validation_exception_handler(
     )
 
 
+app.include_router(
+    app_health_router,
+)
 app.router.prefix = settings.API_VERSION_PREFIX
-app.include_router(app_health_router)
 app.include_router(auth_router)
 app.include_router(file_router)
 app.include_router(professional_application_router)
