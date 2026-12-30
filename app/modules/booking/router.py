@@ -29,7 +29,7 @@ async def create_booking(
     _=Depends(authorize)
 ):
     """Create a new booking."""
-    return await service.create_booking(db, user_id=current_user.sub, data=data)
+    return await service.create_booking(db, booked_by_id=current_user.sub, data=data)
 
 
 @booking_router.get("/me", response_model=PaginatedBookingResponse)
@@ -114,7 +114,7 @@ async def get_booking(
         )
         
     # Optional: We could add authorization here to ensure only the customer or the professional can see the booking
-    if booking.user_id != current_user.sub:
+    if booking.booked_by_id != current_user.sub:
         professional = await get_professional_by_user_id(db, user_id=current_user.sub)
         if not professional or professional.professional_profile_id != booking.professional_profile_id:
             raise HTTPException(

@@ -11,6 +11,7 @@ from app.common.enum.booking_payment_status_enum import (
 from app.common.enum.booking_status_enum import BookingStatusEnum
 from app.common.models.timestamp_mixin import TimestampMixin
 from app.common.schema.location import Location
+from app.common.schema.service_receiver import ServiceReceiver
 from app.core.db.database import Base
 from app.core.pydantic_middleware.custom_typedecorator import PydanticType
 from app.modules.professionals.models import ProfessionalProfile
@@ -25,7 +26,7 @@ class Booking(Base, TimestampMixin):
     booking_id: Mapped[str] = mapped_column(String(13), primary_key=True, index=True)
 
     # --- Foreign Keys & Relations ---
-    user_id: Mapped[str] = mapped_column(
+    booked_by_id: Mapped[str] = mapped_column(
         String(13),
         ForeignKey("user.id", ondelete="CASCADE"),
         nullable=False,
@@ -82,15 +83,23 @@ class Booking(Base, TimestampMixin):
     has_reminded: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # --- Location Fields (Pydantic JSONB TypeDecorator) ---
-    customer_location: Mapped[Location | None] = mapped_column(
+    booked_location: Mapped[Location | None] = mapped_column(
         PydanticType(Location), nullable=True
     )
     professional_location: Mapped[Location | None] = mapped_column(
         PydanticType(Location), nullable=True
     )
 
+    # --- Service Receiver (whom the booking is for, when booked for someone else) ---
+    is_for_self: Mapped[bool] = mapped_column(
+        Boolean, default=True, nullable=False
+    )
+    service_receiver: Mapped[ServiceReceiver | None] = mapped_column(
+        PydanticType(ServiceReceiver), nullable=True
+    )
+
     # --- Relationships ---
-    user: Mapped["User"] = relationship(
+    booked_by: Mapped["User"] = relationship(
         "User",
         back_populates="bookings",
     )

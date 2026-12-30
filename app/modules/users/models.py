@@ -60,7 +60,7 @@ class User(Base, TimestampMixin):
     )
     bookings: Mapped[list["Booking"]] = relationship(
         "Booking",
-        back_populates="user",
+        back_populates="booked_by",
     )
     
     last_login: Mapped[Optional[datetime]] = mapped_column(

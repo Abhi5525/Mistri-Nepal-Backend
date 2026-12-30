@@ -49,7 +49,8 @@ def booking_payload(
         "booking_start_time": start.isoformat(),
         "booking_end_time": end.isoformat(),
         "notes": "Automated functional test booking",
-        "customer_location": {
+        "is_for_self": True,
+        "booked_location": {
             "latitude": 27.7172,
             "longitude": 85.3240,
         },

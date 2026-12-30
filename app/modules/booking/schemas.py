@@ -6,6 +6,7 @@ from app.common.enum.booking_payment_status_enum import PaymentStatusEnum
 from app.common.enum.booking_status_enum import BookingStatusEnum
 from app.common.pagination import PaginatedResponse
 from app.common.schema.location import Location
+from app.common.schema.service_receiver import ServiceReceiver
 
 
 class BookingCreateRequest(BaseModel):
@@ -19,8 +20,22 @@ class BookingCreateRequest(BaseModel):
     notes: str | None = Field(
         None, description="Any specific notes or requirements for the job"
     )
-    customer_location: Location = Field(
+    booked_location: Location = Field(
         ..., description="Location where the service is required"
+    )
+    is_for_self: bool = Field(
+        True,
+        description=(
+            "True when the user is booking for themselves; "
+            "False when booking for someone else (requires service_receiver)"
+        ),
+    )
+    service_receiver: ServiceReceiver | None = Field(
+        None,
+        description=(
+            "Whom the booking is for when booked on behalf of someone else "
+            "(name, address, and relationship of the booker with the receiver)"
+        ),
     )
 
 
@@ -43,7 +58,7 @@ class BookingResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     booking_id: str
-    user_id: str
+    booked_by_id: str
     professional_profile_id: str
 
     booking_start_time: datetime
@@ -61,8 +76,11 @@ class BookingResponse(BaseModel):
     notes: str | None = None
     has_reminded: bool
 
-    customer_location: Location | None = None
+    booked_location: Location | None = None
     professional_location: Location | None = None
+
+    is_for_self: bool
+    service_receiver: ServiceReceiver | None = None
 
 
 PaginatedBookingResponse = PaginatedResponse[list[BookingResponse]]

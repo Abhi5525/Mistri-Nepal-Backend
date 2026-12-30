@@ -16,9 +16,21 @@ from app.modules.professionals.models import ProfessionalProfile
 
 
 async def create_booking(
-    db: AsyncSession, user_id: str, data: BookingCreateRequest
+    db: AsyncSession, booked_by_id: str, data: BookingCreateRequest
 ) -> Booking:
     """Create a new booking."""
+
+    # A booking is either for the user themselves or for someone else — never both
+    if data.is_for_self and data.service_receiver is not None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="service_receiver must not be provided when the booking is for yourself",
+        )
+    if not data.is_for_self and data.service_receiver is None:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="service_receiver is required when the booking is for someone else",
+        )
 
     # Check if professional exists and fetch their details
     result = await db.execute(
@@ -67,7 +79,7 @@ async def create_booking(
 
     new_booking = Booking(
         booking_id=booking_id,
-        user_id=user_id,
+        booked_by_id=booked_by_id,
         professional_profile_id=data.professional_profile_id,
         booking_start_time=data.booking_start_time,
         booking_end_time=data.booking_end_time,
@@ -78,8 +90,10 @@ async def create_booking(
         payment_status=PaymentStatusEnum.UNPAID,
         status=BookingStatusEnum.PENDING_PAYMENT,
         notes=data.notes,
-        customer_location=data.customer_location,
+        booked_location=data.booked_location,
         professional_location=prof_location,
+        is_for_self=data.is_for_self,
+        service_receiver=data.service_receiver,
     )
 
     db.add(new_booking)
@@ -100,14 +114,14 @@ async def get_user_bookings(
     """Get all bookings for a user."""
     # Count total
     count_result = await db.execute(
-        select(func.count()).select_from(Booking).where(Booking.user_id == user_id)
+        select(func.count()).select_from(Booking).where(Booking.booked_by_id == user_id)
     )
     total_count = count_result.scalar_one()
 
     # Get paginated data
     query = (
         select(Booking)
-        .where(Booking.user_id == user_id)
+        .where(Booking.booked_by_id == user_id)
         .order_by(Booking.created_at.desc())
         .offset(offset)
         .limit(limit)

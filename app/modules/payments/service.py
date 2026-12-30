@@ -39,7 +39,7 @@ async def initiate_payment(
     if not booking:
         raise HTTPException(status_code=404, detail="Booking not found.")
     
-    if booking.user_id != user_id:
+    if booking.booked_by_id != user_id:
         raise HTTPException(status_code=403, detail="Not authorized.")
         
     if booking.payment_status == PaymentStatusEnum.PAID:

@@ -105,7 +105,7 @@ def test_create_booking(
     assert isinstance(booking, dict)
     assert isinstance(booking.get("booking_id"), str)
     assert booking["booking_id"].startswith("BK_")
-    assert isinstance(booking.get("user_id"), str)
+    assert isinstance(booking.get("booked_by_id"), str)
     assert booking["professional_profile_id"] == qa_professional_profile_id
     assert isinstance(booking.get("booking_start_time"), str)
     assert isinstance(booking.get("booking_end_time"), str)
@@ -118,10 +118,73 @@ def test_create_booking(
     assert isinstance(booking["due_amount"], (int, float))
     assert booking["paid_amount"] == 0
     assert booking["due_amount"] == booking["total_fee"]
-    assert booking["customer_location"] == {
+    assert booking["booked_location"] == {
         "latitude": 27.7172,
         "longitude": 85.3240,
     }
+    assert booking["service_receiver"] is None
+    assert booking["is_for_self"] is True
+
+
+def test_create_booking_for_service_receiver(
+    api_context: APIRequestContext,
+    customer_headers: dict[str, str],
+    qa_professional_profile_id: str,
+) -> None:
+    payload = booking_payload(qa_professional_profile_id)
+    payload["is_for_self"] = False
+    payload["service_receiver"] = {
+        "name": "Sita Ram",
+        "address": "Baluwatar, Kathmandu",
+        "relationship": "Mother",
+    }
+
+    response = BookingAPI(api_context).create(
+        headers=customer_headers,
+        payload=payload,
+    )
+
+    assert response.status == 200
+    booking = response.json()
+    assert booking["is_for_self"] is False
+    assert booking["service_receiver"] == {
+        "name": "Sita Ram",
+        "address": "Baluwatar, Kathmandu",
+        "relationship": "Mother",
+    }
+
+
+@pytest.mark.parametrize(
+    ("is_for_self", "service_receiver", "expected_detail"),
+    [
+        (
+            True,
+            {"name": "Sita Ram", "address": "Baluwatar", "relationship": "Mother"},
+            "must not be provided when the booking is for yourself",
+        ),
+        (False, None, "required when the booking is for someone else"),
+    ],
+)
+def test_create_booking_rejects_service_receiver_inconsistency(
+    api_context: APIRequestContext,
+    customer_headers: dict[str, str],
+    qa_professional_profile_id: str,
+    is_for_self: bool,
+    service_receiver: dict | None,
+    expected_detail: str,
+) -> None:
+    payload = booking_payload(qa_professional_profile_id)
+    payload["is_for_self"] = is_for_self
+    if service_receiver is not None:
+        payload["service_receiver"] = service_receiver
+
+    response = BookingAPI(api_context).create(
+        headers=customer_headers,
+        payload=payload,
+    )
+
+    assert response.status == 400
+    assert expected_detail in response.json()["detail"]
 
 
 def test_list_current_user_bookings(
@@ -222,7 +285,7 @@ def test_create_booking_rejects_invalid_time_order(
         ({"professional_profile_id": None}, 400),
         ({"booking_start_time": None}, 400),
         ({"booking_end_time": None}, 400),
-        ({"customer_location": None}, 400),
+        ({"booked_location": None}, 400),
     ],
 )
 def test_create_booking_rejects_missing_required_fields(
@@ -261,7 +324,7 @@ def test_create_booking_rejects_invalid_location(
     longitude: float,
 ) -> None:
     payload = booking_payload(qa_professional_profile_id)
-    payload["customer_location"] = {
+    payload["booked_location"] = {
         "latitude": latitude,
         "longitude": longitude,
     }
