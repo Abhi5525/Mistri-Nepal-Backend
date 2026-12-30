@@ -32,10 +32,10 @@ class ReviewAPI:
     def list_for_professional(
         self,
         professional_profile_id: str,
-        skip: int = 0,
-        limit: int = 10,
+        page: int = 1,
+        size: int = 10,
     ) -> APIResponse:
         return self.api_context.get(
             f"/api/v1/reviews/professional/{professional_profile_id}",
-            params={"skip": skip, "limit": limit},
+            params={"page": page, "size": size},
         )

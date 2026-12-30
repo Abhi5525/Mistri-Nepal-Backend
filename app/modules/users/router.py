@@ -1,13 +1,15 @@
+import math
+
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.common.enum.role_enum import RoleEnum
+from app.common.pagination import PaginationMeta, PaginationQuery
 from app.core.security.security import get_current_user
 from app.modules.auth.schemas import JwtPayload
 from app.modules.users.dependencies import get_user_service
 from app.modules.users.schemas import (
+    PaginatedUserResponse,
     UserDetailResponse,
-    UserListResponse,
-    UserSearchResponse,
 )
 from app.modules.users.service import UserService
 
@@ -36,11 +38,10 @@ async def get_user_by_id(
 
 
 # ✅ SEARCH USERS (ADMIN)
-@user_router.get("/search", response_model=UserSearchResponse)
+@user_router.get("/search", response_model=PaginatedUserResponse)
 async def search_users(
     query: str | None = None,
-    skip: int = 0,
-    limit: int = 10,
+    pagination: PaginationQuery = Depends(),
     current_user: JwtPayload = Depends(get_current_user),
     user_service: UserService = Depends(get_user_service),
 ):
@@ -48,20 +49,32 @@ async def search_users(
     if current_user.role != RoleEnum.ADMIN:
         raise HTTPException(status_code=403, detail="Only admins can search users")
 
-    results = await user_service.search_users(
+    results, total_records = await user_service.search_users(
         query=query,
-        skip=skip,
-        limit=limit,
+        offset=pagination.offset,
+        limit=pagination.size,
     )
 
-    return UserSearchResponse(results=results, total=len(results))
+    total_pages = (
+        math.ceil(total_records / pagination.size) if total_records > 0 else 0
+    )
+
+    return PaginatedUserResponse(
+        message="Users retrieved successfully",
+        data=results,
+        paginationMeta=PaginationMeta(
+            totalPage=total_pages,
+            currentPage=pagination.page,
+            pageSize=pagination.size,
+            totalRecords=total_records,
+        ),
+    )
 
 
 # ✅ GET ALL USERS (ADMIN)
-@user_router.get("/admin/all", response_model=UserListResponse)
+@user_router.get("/admin/all", response_model=PaginatedUserResponse)
 async def get_all_users(
-    skip: int = 0,
-    limit: int = 10,
+    pagination: PaginationQuery = Depends(),
     current_user: JwtPayload = Depends(get_current_user),
     user_service: UserService = Depends(get_user_service),
 ):
@@ -69,6 +82,21 @@ async def get_all_users(
     if current_user.role != RoleEnum.ADMIN:
         raise HTTPException(status_code=403, detail="Only admins can view all users")
 
-    users = await user_service.get_all_users(skip=skip, limit=limit)
+    users, total_records = await user_service.get_all_users(
+        offset=pagination.offset, limit=pagination.size
+    )
 
-    return UserListResponse(users=users, total=len(users), skip=skip, limit=limit)
+    total_pages = (
+        math.ceil(total_records / pagination.size) if total_records > 0 else 0
+    )
+
+    return PaginatedUserResponse(
+        message="Users retrieved successfully",
+        data=users,
+        paginationMeta=PaginationMeta(
+            totalPage=total_pages,
+            currentPage=pagination.page,
+            pageSize=pagination.size,
+            totalRecords=total_records,
+        ),
+    )

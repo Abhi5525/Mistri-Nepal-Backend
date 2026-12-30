@@ -19,13 +19,13 @@ class BookingAPI:
     def list_my(
         self,
         headers: dict[str, str],
-        skip: int = 0,
-        limit: int = 10,
+        page: int = 1,
+        size: int = 10,
     ) -> APIResponse:
         return self.api_context.get(
             "/api/v1/booking/me",
             headers=headers,
-            params={"skip": skip, "limit": limit},
+            params={"page": page, "size": size},
         )
 
     def get(self, booking_id: str, headers: dict[str, str]) -> APIResponse:

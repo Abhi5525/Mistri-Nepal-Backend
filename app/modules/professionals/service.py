@@ -1,4 +1,4 @@
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from fastapi import HTTPException
@@ -322,22 +322,29 @@ async def verify_professional(
 # ✅ GET ALL PENDING PROFESSIONALS (FOR ADMIN)
 async def get_pending_professionals(
     db: AsyncSession,
-    skip: int = 0,
+    offset: int = 0,
     limit: int = 10
-) -> list[ProfessionalProfile]:
+) -> tuple[list[ProfessionalProfile], int]:
     """Get all pending professional profiles"""
     try:
+        base_query = select(ProfessionalProfile).where(
+            ProfessionalProfile.verification_status == "PENDING"
+        )
+
+        count_result = await db.execute(
+            select(func.count()).select_from(base_query.subquery())
+        )
+        total_records = count_result.scalar_one()
+
         result = await db.execute(
-            select(ProfessionalProfile)
-            .options(
+            base_query.options(
                 selectinload(ProfessionalProfile.user),
                 selectinload(ProfessionalProfile.skills)
             )
-            .where(ProfessionalProfile.verification_status == "PENDING")
-            .offset(skip)
+            .offset(offset)
             .limit(limit)
         )
-        return result.scalars().all()
+        return list(result.scalars().all()), total_records
     except Exception as e:
         print("Error in get_pending_professionals:", str(e))
         raise HTTPException(status_code=500, detail="Failed to fetch pending professionals")
@@ -348,29 +355,36 @@ async def search_professionals_by_location(
     db: AsyncSession,
     district: str,
     skill_id: int = None,
-    skip: int = 0,
+    offset: int = 0,
     limit: int = 10
-) -> list[ProfessionalProfile]:
+) -> tuple[list[ProfessionalProfile], int]:
     """Search professionals by district and optional skill"""
     try:
-        query = select(ProfessionalProfile).options(
-            selectinload(ProfessionalProfile.user),
-            selectinload(ProfessionalProfile.skills)
-        ).where(
+        query = select(ProfessionalProfile).where(
             (ProfessionalProfile.district == district) &
             (ProfessionalProfile.verification_status == "APPROVED") &
             (ProfessionalProfile.is_available == True)
         )
-        
+
         if skill_id:
             query = query.join(
                 ProfessionalProfile.skills
             ).where(Skill.id == skill_id)
-        
-        result = await db.execute(
-            query.offset(skip).limit(limit)
+
+        count_result = await db.execute(
+            select(func.count()).select_from(query.subquery())
         )
-        return result.scalars().all()
+        total_records = count_result.scalar_one()
+
+        result = await db.execute(
+            query.options(
+                selectinload(ProfessionalProfile.user),
+                selectinload(ProfessionalProfile.skills)
+            )
+            .offset(offset)
+            .limit(limit)
+        )
+        return list(result.scalars().all()), total_records
     except Exception as e:
         print("Error in search_professionals_by_location:", str(e))
         raise HTTPException(status_code=500, detail="Failed to search professionals")

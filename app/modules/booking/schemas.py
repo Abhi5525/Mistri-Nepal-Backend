@@ -4,6 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from app.common.enum.booking_payment_status_enum import PaymentStatusEnum
 from app.common.enum.booking_status_enum import BookingStatusEnum
+from app.common.pagination import PaginatedResponse
 from app.common.schema.location import Location
 
 
@@ -64,8 +65,4 @@ class BookingResponse(BaseModel):
     professional_location: Location | None = None
 
 
-class BookingListResponse(BaseModel):
-    """Schema for listing bookings in paginated format."""
-
-    data: list[BookingResponse]
-    total_count: int
+PaginatedBookingResponse = PaginatedResponse[list[BookingResponse]]

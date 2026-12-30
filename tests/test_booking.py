@@ -138,15 +138,18 @@ def test_list_current_user_bookings(
     response = api_context.get(
         "/api/v1/booking/me",
         headers=customer_headers,
-        params={"skip": 0, "limit": 10},
+        params={"page": 1, "size": 10},
     )
 
     assert response.status == 200
     body = response.json()
     assert isinstance(body, dict)
     assert isinstance(body.get("data"), list)
-    assert isinstance(body.get("total_count"), int)
-    assert body["total_count"] >= 1
+
+    pagination = body.get("paginationMeta")
+    assert isinstance(pagination, dict)
+    assert isinstance(pagination.get("totalRecords"), int)
+    assert pagination["totalRecords"] >= 1
     assert any(
         booking["booking_id"] == created["booking_id"]
         for booking in body["data"]

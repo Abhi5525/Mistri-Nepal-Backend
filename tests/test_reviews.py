@@ -292,8 +292,11 @@ def test_get_professional_reviews(
     body = response.json()
     assert isinstance(body, dict)
     assert isinstance(body.get("data"), list)
-    assert isinstance(body.get("total_count"), int)
-    assert body["total_count"] >= 1
+
+    pagination = body.get("paginationMeta")
+    assert isinstance(pagination, dict)
+    assert isinstance(pagination.get("totalRecords"), int)
+    assert pagination["totalRecords"] >= 1
     assert any(
         review["booking_id"] == booking["booking_id"]
         for review in body["data"]

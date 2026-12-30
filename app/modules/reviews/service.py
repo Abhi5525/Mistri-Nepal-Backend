@@ -106,20 +106,21 @@ async def upsert_review(
 
 
 async def get_reviews_for_professional(
-    db: AsyncSession, professional_profile_id: str, skip: int = 0, limit: int = 10
+    db: AsyncSession, professional_profile_id: str, offset: int = 0, limit: int = 10
 ) -> tuple[list[Review], int]:
     """Gets paginated reviews for a professional."""
-    count_query = select(Review).where(
-        Review.professional_profile_id == professional_profile_id
+    count_result = await db.execute(
+        select(func.count())
+        .select_from(Review)
+        .where(Review.professional_profile_id == professional_profile_id)
     )
-    count_result = await db.execute(count_query)
-    total = len(count_result.scalars().all())
+    total = count_result.scalar_one()
 
     query = (
         select(Review)
         .where(Review.professional_profile_id == professional_profile_id)
         .order_by(Review.created_at.desc())
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
     )
     result = await db.execute(query)

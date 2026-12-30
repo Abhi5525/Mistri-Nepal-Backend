@@ -3,6 +3,7 @@ from pydantic import field_validator
 from datetime import datetime, time
 from typing import Optional
 from pydantic import BaseModel, ConfigDict
+from app.common.pagination import PaginatedResponse
 from app.modules.file.schemas import FileResponseSchema
 from app.modules.skills.schemas import SkillResponse
 
@@ -42,6 +43,9 @@ class ProfessionalProfileResponse(BaseModel):
     buffer_between_bookings_minutes: int = 30
     max_advance_booking_days: int = 3
     min_advance_booking_minutes: int = 60
+
+
+PaginatedProfessionalResponse = PaginatedResponse[list[ProfessionalProfileResponse]]
 
 
 class ProfessionalProfileUpdate(BaseModel):

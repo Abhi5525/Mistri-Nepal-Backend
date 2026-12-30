@@ -1,12 +1,16 @@
+import math
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.enum.role_enum import RoleEnum
+from app.common.pagination import PaginationMeta, PaginationQuery
 from app.core.db.database import get_db
 from app.core.security.security import get_current_user
 from app.modules.auth.schemas import JwtPayload
 from app.modules.professionals import service
 from app.modules.professionals.schemas import (
+    PaginatedProfessionalResponse,
     ProfessionalProfileResponse,
     ProfessionalProfileUpdate,
 
@@ -164,10 +168,9 @@ async def remove_skill(
 
 
 # ✅ GET PENDING PROFESSIONALS (ADMIN)
-@prof_router.get("/admin/pending", response_model=list[ProfessionalProfileResponse])
+@prof_router.get("/admin/pending", response_model=PaginatedProfessionalResponse)
 async def get_pending_professionals(
-    skip: int = 0,
-    limit: int = 10,
+    pagination: PaginationQuery = Depends(),
     current_user: JwtPayload = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
@@ -175,28 +178,55 @@ async def get_pending_professionals(
     if current_user.role != RoleEnum.ADMIN:
         raise HTTPException(status_code=403, detail="Only admins can view pending professionals")
     
-    result = await service.get_pending_professionals(db=db, skip=skip, limit=limit)
-    
-    return result
+    professionals, total_records = await service.get_pending_professionals(
+        db=db, offset=pagination.offset, limit=pagination.size
+    )
+
+    total_pages = (
+        math.ceil(total_records / pagination.size) if total_records > 0 else 0
+    )
+
+    return PaginatedProfessionalResponse(
+        message="Pending professionals retrieved successfully",
+        data=professionals,
+        paginationMeta=PaginationMeta(
+            totalPage=total_pages,
+            currentPage=pagination.page,
+            pageSize=pagination.size,
+            totalRecords=total_records,
+        ),
+    )
 
 
 # ✅ SEARCH PROFESSIONALS BY LOCATION
-@prof_router.get("/search/location", response_model=list[ProfessionalProfileResponse])
+@prof_router.get("/search/location", response_model=PaginatedProfessionalResponse)
 async def search_by_location(
     district: str,
     skill_id: int | None = None,
-    skip: int = 0,
-    limit: int = 10,
+    pagination: PaginationQuery = Depends(),
     db: AsyncSession = Depends(get_db),
 ):
     """Search professionals by district and optional skill"""
-    result = await service.search_professionals_by_location(
+    professionals, total_records = await service.search_professionals_by_location(
         db=db,
         district=district,
         skill_id=skill_id,
-        skip=skip,
-        limit=limit
+        offset=pagination.offset,
+        limit=pagination.size,
     )
-    
-    return result
+
+    total_pages = (
+        math.ceil(total_records / pagination.size) if total_records > 0 else 0
+    )
+
+    return PaginatedProfessionalResponse(
+        message="Professionals retrieved successfully",
+        data=professionals,
+        paginationMeta=PaginationMeta(
+            totalPage=total_pages,
+            currentPage=pagination.page,
+            pageSize=pagination.size,
+            totalRecords=total_records,
+        ),
+    )
 

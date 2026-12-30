@@ -86,12 +86,12 @@ def test_skills_list_has_pagination(
 # ) -> None:
 #     response = api_context.get(
 #         "/api/v1/professionals/search/location",
-#         params={"district": qa_district, "skip": 0, "limit": 10},
+#         params={"district": qa_district, "page": 1, "size": 10},
 #     )
 
 #     assert response.status == 200
-#     professionals = response.json()
-#     assert isinstance(professionals, list)
+#     body = response.json()
+#     assert isinstance(body.get("data"), list)
 
 
 def test_authenticated_user_can_retrieve_bookings(
@@ -101,11 +101,18 @@ def test_authenticated_user_can_retrieve_bookings(
     response = api_context.get(
         "/api/v1/booking/me",
         headers=authenticated_headers,
-        params={"skip": 0, "limit": 10},
+        params={"page": 1, "size": 10},
     )
 
     assert response.status == 200
     body = response.json()
     assert isinstance(body, dict)
+    assert isinstance(body.get("message"), str)
     assert isinstance(body.get("data"), list)
-    assert isinstance(body.get("total_count"), int)
+
+    pagination = body.get("paginationMeta")
+    assert isinstance(pagination, dict)
+    assert isinstance(pagination.get("totalPage"), int)
+    assert isinstance(pagination.get("currentPage"), int)
+    assert isinstance(pagination.get("pageSize"), int)
+    assert isinstance(pagination.get("totalRecords"), int)

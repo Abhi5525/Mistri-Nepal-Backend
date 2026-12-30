@@ -3,6 +3,7 @@ from typing import Optional
 import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.common.pagination import PaginatedResponse
 from app.modules.file.schemas import FileResponseSchema
 
 
@@ -96,18 +97,7 @@ class FcmTokenUpdateResponse(BaseModel):
     message: str = "FCM token updated successfully"
 
 
-class UserListResponse(BaseModel):
-    """Response for user list"""
-    users: list[UserResponse]
-    total: int
-    skip: int
-    limit: int
-
-
-class UserSearchResponse(BaseModel):
-    """Response for user search"""
-    results: list[UserResponse]
-    total: int
+PaginatedUserResponse = PaginatedResponse[list[UserResponse]]
 
 
 class AccountDeletionRequest(BaseModel):

@@ -1,5 +1,5 @@
 from fastapi import HTTPException
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -209,11 +209,11 @@ class UserService:
             raise HTTPException(status_code=500, detail="Failed to delete account")
 
     async def search_users(
-        self, query: str = None, skip: int = 0, limit: int = 10
-    ) -> list[User]:
+        self, query: str = None, offset: int = 0, limit: int = 10
+    ) -> tuple[list[User], int]:
         """Search users by phone number or name (admin only)"""
         try:
-            base_query = select(User).options(selectinload(User.role))
+            base_query = select(User)
 
             if query:
                 base_query = base_query.where(
@@ -222,25 +222,40 @@ class UserService:
                     | (User.email.ilike(f"%{query}%"))
                 )
 
-            result = await self.db.execute(
-                base_query.order_by(User.created_at.desc()).offset(skip).limit(limit)
+            count_result = await self.db.execute(
+                select(func.count()).select_from(base_query.subquery())
             )
-            return result.scalars().all()
+            total_records = count_result.scalar_one()
+
+            result = await self.db.execute(
+                base_query.options(selectinload(User.role))
+                .order_by(User.created_at.desc())
+                .offset(offset)
+                .limit(limit)
+            )
+            return list(result.scalars().all()), total_records
         except Exception as e:
             print("Error in search_users:", str(e))
             raise HTTPException(status_code=500, detail="Failed to search users")
 
-    async def get_all_users(self, skip: int = 0, limit: int = 10) -> list[User]:
+    async def get_all_users(
+        self, offset: int = 0, limit: int = 10
+    ) -> tuple[list[User], int]:
         """Get all users with pagination (admin only)"""
         try:
+            count_result = await self.db.execute(
+                select(func.count()).select_from(User)
+            )
+            total_records = count_result.scalar_one()
+
             result = await self.db.execute(
                 select(User)
                 .options(selectinload(User.role))
                 .order_by(User.created_at.desc())
-                .offset(skip)
+                .offset(offset)
                 .limit(limit)
             )
-            return result.scalars().all()
+            return list(result.scalars().all()), total_records
         except Exception as e:
             print("Error in get_all_users:", str(e))
             raise HTTPException(status_code=500, detail="Failed to fetch users")

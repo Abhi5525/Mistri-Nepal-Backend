@@ -2,6 +2,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.common.pagination import PaginatedResponse
+
 
 class RatingSubmitRequest(BaseModel):
     """Schema for submitting just a 1-5 rating."""
@@ -30,6 +32,4 @@ class ReviewResponse(BaseModel):
     updated_at: datetime
 
 
-class ReviewListResponse(BaseModel):
-    data: list[ReviewResponse]
-    total_count: int
+PaginatedReviewResponse = PaginatedResponse[list[ReviewResponse]]

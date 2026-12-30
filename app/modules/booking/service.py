@@ -1,5 +1,5 @@
 from fastapi import HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.common.enum.booking_payment_status_enum import PaymentStatusEnum
@@ -95,20 +95,21 @@ async def get_booking_by_id(db: AsyncSession, booking_id: str) -> Booking | None
 
 
 async def get_user_bookings(
-    db: AsyncSession, user_id: str, skip: int = 0, limit: int = 10
+    db: AsyncSession, user_id: str, offset: int = 0, limit: int = 10
 ) -> tuple[list[Booking], int]:
     """Get all bookings for a user."""
     # Count total
-    count_query = select(Booking).where(Booking.user_id == user_id)
-    count_result = await db.execute(count_query)
-    total_count = len(count_result.scalars().all())
+    count_result = await db.execute(
+        select(func.count()).select_from(Booking).where(Booking.user_id == user_id)
+    )
+    total_count = count_result.scalar_one()
 
     # Get paginated data
     query = (
         select(Booking)
         .where(Booking.user_id == user_id)
         .order_by(Booking.created_at.desc())
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
     )
     result = await db.execute(query)
@@ -118,22 +119,23 @@ async def get_user_bookings(
 
 
 async def get_professional_bookings(
-    db: AsyncSession, professional_profile_id: str, skip: int = 0, limit: int = 10
+    db: AsyncSession, professional_profile_id: str, offset: int = 0, limit: int = 10
 ) -> tuple[list[Booking], int]:
     """Get all bookings for a professional."""
     # Count total
-    count_query = select(Booking).where(
-        Booking.professional_profile_id == professional_profile_id
+    count_result = await db.execute(
+        select(func.count())
+        .select_from(Booking)
+        .where(Booking.professional_profile_id == professional_profile_id)
     )
-    count_result = await db.execute(count_query)
-    total_count = len(count_result.scalars().all())
+    total_count = count_result.scalar_one()
 
     # Get paginated data
     query = (
         select(Booking)
         .where(Booking.professional_profile_id == professional_profile_id)
         .order_by(Booking.created_at.desc())
-        .offset(skip)
+        .offset(offset)
         .limit(limit)
     )
     result = await db.execute(query)
