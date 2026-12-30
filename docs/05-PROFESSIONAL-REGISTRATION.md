@@ -715,7 +715,7 @@ async def register_professional(
         profile_picture, citizenship_front, citizenship_back
     )
 
-@router.put("/profile", response_model=ProfessionalResponse)
+@router.patch("/profile", response_model=ProfessionalResponse)
 async def update_professional_profile(
     email: str = Form(None),
     skill_ids: str = Form(None),

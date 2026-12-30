@@ -280,7 +280,7 @@ async def get_my_profile(
     """Get current user's complete profile with statistics"""
     return await UserService.get_user_profile(db, current_user.id)
 
-@router.put("/profile", response_model=UserProfileResponse)
+@router.patch("/profile", response_model=UserProfileResponse)
 async def update_my_profile(
     update_data: UserProfileUpdate,
     current_user: User = Depends(get_current_user),
@@ -344,7 +344,7 @@ class UserService {
       if (phoneNumber != null) data['phone_number'] = phoneNumber;
       if (email != null) data['email'] = email;
       
-      final response = await _dio.put('/api/users/profile', data: data);
+      final response = await _dio.patch('/api/users/profile', data: data);
       return response.data;
     } catch (e) {
       throw Exception('Failed to update profile: $e');
@@ -444,7 +444,7 @@ async def test_get_profile(client: AsyncClient, auth_token: str):
 @pytest.mark.asyncio
 async def test_update_profile(client: AsyncClient, auth_token: str):
     """Test updating user profile"""
-    response = await client.put(
+    response = await client.patch(
         "/api/users/profile",
         headers={"Authorization": f"Bearer {auth_token}"},
         json={"full_name": "Updated Name"}
@@ -455,7 +455,7 @@ async def test_update_profile(client: AsyncClient, auth_token: str):
 @pytest.mark.asyncio
 async def test_update_duplicate_phone(client: AsyncClient, auth_token: str):
     """Test updating to duplicate phone number fails"""
-    response = await client.put(
+    response = await client.patch(
         "/api/users/profile",
         headers={"Authorization": f"Bearer {auth_token}"},
         json={"phone_number": "9812345678"}  # Existing number

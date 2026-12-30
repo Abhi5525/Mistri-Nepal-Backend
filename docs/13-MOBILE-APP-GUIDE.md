@@ -534,10 +534,10 @@ class ApiService {
     }
   }
   
-  // PUT request
-  Future<Response> put(String path, {dynamic data}) async {
+  // PATCH request
+  Future<Response> patch(String path, {dynamic data}) async {
     try {
-      return await _dio.put(path, data: data);
+      return await _dio.patch(path, data: data);
     } on DioException catch (e) {
       throw _handleError(e);
     }

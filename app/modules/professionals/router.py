@@ -46,7 +46,7 @@ async def get_professional_by_id(
 
 
 # ✅ UPDATE OWN PROFESSIONAL PROFILE
-@prof_router.put("/me", response_model=ProfessionalProfileResponse)
+@prof_router.patch("/me", response_model=ProfessionalProfileResponse)
 async def update_my_profile(
     data: ProfessionalProfileUpdate,
     current_user: JwtPayload = Depends(get_current_user),
@@ -70,7 +70,7 @@ async def update_my_profile(
 
 
 # ✅ UPDATE PROFESSIONAL PROFILE (ADMIN)
-@prof_router.put("/{profile_id}", response_model=ProfessionalProfileResponse)
+@prof_router.patch("/{profile_id}", response_model=ProfessionalProfileResponse)
 async def update_professional(
     profile_id: str,
     data: ProfessionalProfileUpdate,

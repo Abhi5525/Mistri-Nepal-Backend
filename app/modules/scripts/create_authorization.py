@@ -27,7 +27,7 @@ from app.modules.users.models import User  # noqa: F401
 # Define HTTP methods
 readOnlyMethods = ["GET"]
 postMethod = ["POST"]
-writeMethods = ["DELETE", "PUT", "PATCH"]
+writeMethods = ["DELETE", "PATCH"]
 
 
 def setAuthorizationPermissions(

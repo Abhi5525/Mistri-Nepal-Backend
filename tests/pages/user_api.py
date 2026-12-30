@@ -13,7 +13,7 @@ class UserAPI:
         headers: dict[str, str],
         data: dict,
     ) -> APIResponse:
-        return self.api_context.put(
+        return self.api_context.patch(
             "/api/v1/auth/me",
             headers=headers,
             data=data,

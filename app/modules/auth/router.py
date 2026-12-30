@@ -79,7 +79,7 @@ async def get_current_user_profile(
 
 
 # ✅ UPDATE CURRENT USER PROFILE
-@auth_router.put("/me", response_model=UserDetailResponse)
+@auth_router.patch("/me", response_model=UserDetailResponse)
 async def update_current_user_profile(
     data: UserUpdate,
     current_user: JwtPayload = Depends(get_current_user),

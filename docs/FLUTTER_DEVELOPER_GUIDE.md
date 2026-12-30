@@ -32,7 +32,7 @@ All routes below are prefixed with `/api/v1`.
 ### Shared mobile features
 
 - `POST /auth/register` and `POST /auth/login` for phone-based authentication.
-- `GET /auth/me`, `PUT /auth/me`, `POST /auth/me/change-password`,
+- `GET /auth/me`, `PATCH /auth/me`, `POST /auth/me/change-password`,
   `POST /auth/me/fcm-token`, and `DELETE /auth/me` for the current user's
   profile and account.
 - `POST /file/upload` for multipart uploads backed by Cloudinary.
@@ -57,7 +57,7 @@ All routes below are prefixed with `/api/v1`.
 - `POST /professionalApplication` submits an application after document
   uploads.
 - `GET /professionalApplication/me` reads the current application status.
-- `GET /professionals/me` and `PUT /professionals/me` manage the professional
+- `GET /professionals/me` and `PATCH /professionals/me` manage the professional
   profile after approval.
 - `GET /booking/professional/me` lists bookings received by the professional.
 - `PATCH /booking/{booking_id}/status` updates booking status.

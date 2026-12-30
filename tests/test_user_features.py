@@ -126,7 +126,7 @@ def test_update_profile_rejects_invalid_fields(
     expected_text: str,
 ) -> None:
     _, headers = customer_session
-    response = api_context.put(
+    response = api_context.patch(
         "/api/v1/auth/me",
         headers=headers,
         data=payload,
@@ -145,7 +145,7 @@ def test_update_profile_rejects_duplicate_email(
     _, headers = customer_session
     email = generate_email()
 
-    first_update = api_context.put(
+    first_update = api_context.patch(
         "/api/v1/auth/me",
         headers=headers,
         data={"email": email},
@@ -160,7 +160,7 @@ def test_update_profile_rejects_duplicate_email(
     )
     second_headers = auth_headers(second_login)
 
-    duplicate_response = api_context.put(
+    duplicate_response = api_context.patch(
         "/api/v1/auth/me",
         headers=second_headers,
         data={"email": email},
