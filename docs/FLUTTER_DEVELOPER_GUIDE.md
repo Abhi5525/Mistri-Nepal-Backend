@@ -74,7 +74,6 @@ These are for the separate web panel, not Flutter:
 - `GET /users/list` lists users with pagination, an optional `role` filter
   (`Customer`, `Professional`, `Admin`), and a `query` search across name,
   phone number, and email.
-- `GET /professionals/admin/pending` lists pending professional profiles.
 
 Booking, payment, and review modules were recently added to the backend. The
 current API does **not** expose the previously proposed tracking WebSocket,

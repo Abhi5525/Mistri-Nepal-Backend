@@ -319,37 +319,6 @@ async def verify_professional(
         raise HTTPException(status_code=500, detail="Failed to verify professional")
 
 
-# ✅ GET ALL PENDING PROFESSIONALS (FOR ADMIN)
-async def get_pending_professionals(
-    db: AsyncSession,
-    offset: int = 0,
-    limit: int = 10
-) -> tuple[list[ProfessionalProfile], int]:
-    """Get all pending professional profiles"""
-    try:
-        base_query = select(ProfessionalProfile).where(
-            ProfessionalProfile.verification_status == "PENDING"
-        )
-
-        count_result = await db.execute(
-            select(func.count()).select_from(base_query.subquery())
-        )
-        total_records = count_result.scalar_one()
-
-        result = await db.execute(
-            base_query.options(
-                selectinload(ProfessionalProfile.user),
-                selectinload(ProfessionalProfile.skills)
-            )
-            .offset(offset)
-            .limit(limit)
-        )
-        return list(result.scalars().all()), total_records
-    except Exception as e:
-        print("Error in get_pending_professionals:", str(e))
-        raise HTTPException(status_code=500, detail="Failed to fetch pending professionals")
-
-
 # ✅ SEARCH PROFESSIONALS BY LOCATION
 async def search_professionals_by_location(
     db: AsyncSession,

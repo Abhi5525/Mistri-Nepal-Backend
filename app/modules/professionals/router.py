@@ -167,37 +167,6 @@ async def remove_skill(
 
 
 
-# ✅ GET PENDING PROFESSIONALS (ADMIN)
-@prof_router.get("/admin/pending", response_model=PaginatedProfessionalResponse)
-async def get_pending_professionals(
-    pagination: PaginationQuery = Depends(),
-    current_user: JwtPayload = Depends(get_current_user),
-    db: AsyncSession = Depends(get_db),
-):
-    """Get all pending professional profiles (admin only)"""
-    if current_user.role != RoleEnum.ADMIN:
-        raise HTTPException(status_code=403, detail="Only admins can view pending professionals")
-    
-    professionals, total_records = await service.get_pending_professionals(
-        db=db, offset=pagination.offset, limit=pagination.size
-    )
-
-    total_pages = (
-        math.ceil(total_records / pagination.size) if total_records > 0 else 0
-    )
-
-    return PaginatedProfessionalResponse(
-        message="Pending professionals retrieved successfully",
-        data=professionals,
-        paginationMeta=PaginationMeta(
-            totalPage=total_pages,
-            currentPage=pagination.page,
-            pageSize=pagination.size,
-            totalRecords=total_records,
-        ),
-    )
-
-
 # ✅ SEARCH PROFESSIONALS BY LOCATION
 @prof_router.get("/search/location", response_model=PaginatedProfessionalResponse)
 async def search_by_location(
