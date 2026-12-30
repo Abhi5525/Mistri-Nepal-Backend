@@ -118,7 +118,7 @@ async def create_professional_application(
         query = (
             select(ProfessionalApplication)
             .options(
-                selectinload(ProfessionalApplication.user),
+                selectinload(ProfessionalApplication.user).selectinload(User.role),
                 selectinload(ProfessionalApplication.profile_image),
                 selectinload(ProfessionalApplication.citizenship_front),
                 selectinload(ProfessionalApplication.citizenship_back),
@@ -156,7 +156,7 @@ async def get_all_professional_applications(
             select(ProfessionalApplication)
             .join(ProfessionalApplication.user)
             .options(
-                selectinload(ProfessionalApplication.user),
+                selectinload(ProfessionalApplication.user).selectinload(User.role),
                 selectinload(ProfessionalApplication.profile_image),
                 selectinload(ProfessionalApplication.citizenship_front),
                 selectinload(ProfessionalApplication.citizenship_back),
@@ -225,7 +225,7 @@ async def respond_to_professional_application(
         query = (
             select(ProfessionalApplication)
             .options(
-                selectinload(ProfessionalApplication.user),
+                selectinload(ProfessionalApplication.user).selectinload(User.role),
                 selectinload(ProfessionalApplication.profile_image),
                 selectinload(ProfessionalApplication.citizenship_front),
                 selectinload(ProfessionalApplication.citizenship_back),
@@ -358,7 +358,7 @@ async def get_user_professional_application(
         query = (
             select(ProfessionalApplication)
             .options(
-                selectinload(ProfessionalApplication.user),
+                selectinload(ProfessionalApplication.user).selectinload(User.role),
                 selectinload(ProfessionalApplication.profile_image),
                 selectinload(ProfessionalApplication.citizenship_front),
                 selectinload(ProfessionalApplication.citizenship_back),

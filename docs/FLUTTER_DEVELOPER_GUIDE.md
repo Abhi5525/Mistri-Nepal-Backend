@@ -135,15 +135,18 @@ interceptor to attach `Authorization: Bearer <access-token>` and handle `401`
 responses. If refresh is unavailable or rejected, clear credentials and route
 the user to login.
 
-The API uses the role values `CLIENT`, `PROFESSIONAL`, and `ADMIN`. `CLIENT`
-and `PROFESSIONAL` select role-based UI within the same app. `ADMIN` must be
-rejected by the mobile router and directed to the separate web-panel flow
-rather than rendered as a mobile dashboard.
+The API uses the role values `Customer`, `Professional`, and `Admin`. Every
+user object returned by the API (registration, login, `/auth/me`, `users/list`,
+professional applications) includes a nested `role` object shaped as
+`{"id": "<role-id>", "role": "Customer" | "Professional" | "Admin"}` — read the
+role from `user.role.role`. `Customer` and `Professional` select role-based UI
+within the same app. `Admin` must be rejected by the mobile router and directed
+to the separate web-panel flow rather than rendered as a mobile dashboard.
 
 If a client applies to become a professional, keep the user in the same app
 while showing application status screens. Only show the Professional shell
 after the backend has approved the application and the authenticated role is
-`PROFESSIONAL`. Do not create a second professional app.
+`Professional`. Do not create a second professional app.
 
 ## Uploading professional documents
 

@@ -8,6 +8,14 @@ from app.common.pagination import PaginationQuery, PaginatedResponse
 from app.modules.file.schemas import FileResponseSchema
 
 
+class RoleResponse(BaseModel):
+    """Nested role reference returned with a user"""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: str
+    role: RoleEnum
+
+
 class UserResponse(BaseModel):
     """User response model"""
     model_config = ConfigDict(from_attributes=True)
@@ -16,6 +24,7 @@ class UserResponse(BaseModel):
     full_name: str
     phone_number: str
     email: Optional[str] = None
+    role: Optional[RoleResponse] = None
 
 
 class UserDetailResponse(BaseModel):
@@ -29,6 +38,8 @@ class UserDetailResponse(BaseModel):
     fcm_token: Optional[str] = None
     is_active: bool
     created_at: Optional[datetime] = None
+
+    role: Optional[RoleResponse] = None
 
     profile_image_id: Optional[str] = None
     profile_image: Optional[FileResponseSchema] = None
