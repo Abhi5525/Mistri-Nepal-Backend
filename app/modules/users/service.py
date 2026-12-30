@@ -208,12 +208,19 @@ class UserService:
             print("Error in delete_user_account:", str(e))
             raise HTTPException(status_code=500, detail="Failed to delete account")
 
-    async def search_users(
-        self, query: str = None, offset: int = 0, limit: int = 10
+    async def list_users(
+        self,
+        query: str = None,
+        role: RoleEnum = None,
+        offset: int = 0,
+        limit: int = 10,
     ) -> tuple[list[User], int]:
-        """Search users by phone number or name (admin only)"""
+        """List users with optional role filter and name/phone/email search (admin only)"""
         try:
             base_query = select(User)
+
+            if role is not None:
+                base_query = base_query.join(User.role).where(Role.role == role)
 
             if query:
                 base_query = base_query.where(
@@ -235,27 +242,5 @@ class UserService:
             )
             return list(result.scalars().all()), total_records
         except Exception as e:
-            print("Error in search_users:", str(e))
-            raise HTTPException(status_code=500, detail="Failed to search users")
-
-    async def get_all_users(
-        self, offset: int = 0, limit: int = 10
-    ) -> tuple[list[User], int]:
-        """Get all users with pagination (admin only)"""
-        try:
-            count_result = await self.db.execute(
-                select(func.count()).select_from(User)
-            )
-            total_records = count_result.scalar_one()
-
-            result = await self.db.execute(
-                select(User)
-                .options(selectinload(User.role))
-                .order_by(User.created_at.desc())
-                .offset(offset)
-                .limit(limit)
-            )
-            return list(result.scalars().all()), total_records
-        except Exception as e:
-            print("Error in get_all_users:", str(e))
+            print("Error in list_users:", str(e))
             raise HTTPException(status_code=500, detail="Failed to fetch users")

@@ -310,12 +310,8 @@ def test_customer_cannot_access_admin_routes(
 ) -> None:
     _, headers = customer_session
 
-    for path in (
-        "/api/v1/users/search",
-        "/api/v1/users/admin/all",
-    ):
-        response = api_context.get(path, headers=headers)
-        assert response.status == 403
+    response = api_context.get("/api/v1/users/list", headers=headers)
+    assert response.status == 403
 
     profile_response = api_context.get(
         "/api/v1/users/not-a-real-user",

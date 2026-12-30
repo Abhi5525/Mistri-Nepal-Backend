@@ -3,7 +3,8 @@ from typing import Optional
 import re
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.common.pagination import PaginatedResponse
+from app.common.enum.role_enum import RoleEnum
+from app.common.pagination import PaginationQuery, PaginatedResponse
 from app.modules.file.schemas import FileResponseSchema
 
 
@@ -98,6 +99,15 @@ class FcmTokenUpdateResponse(BaseModel):
 
 
 PaginatedUserResponse = PaginatedResponse[list[UserResponse]]
+
+
+class UserListQuery(PaginationQuery):
+    """Query parameters for listing users, extending global PaginationQuery"""
+
+    query: Optional[str] = Field(
+        None, description="Search users by name, phone number, or email"
+    )
+    role: Optional[RoleEnum] = Field(None, description="Filter users by role")
 
 
 class AccountDeletionRequest(BaseModel):

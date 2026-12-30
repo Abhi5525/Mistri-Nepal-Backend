@@ -71,6 +71,9 @@ These are for the separate web panel, not Flutter:
 - `PATCH /professionalApplication/{application_id}/status` approves or rejects
   an application and promotes an approved applicant to `PROFESSIONAL`.
 - Admin-only user and professional record lookup and management routes.
+- `GET /users/list` lists users with pagination, an optional `role` filter
+  (`Customer`, `Professional`, `Admin`), and a `query` search across name,
+  phone number, and email.
 - `GET /professionals/admin/pending` lists pending professional profiles.
 
 Booking, payment, and review modules were recently added to the backend. The
